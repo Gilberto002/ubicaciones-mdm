@@ -217,7 +217,7 @@
         <ion-icon name="chevron-forward-outline"></ion-icon>
         <div><b>2</b><span><strong>Revisa</strong><small>Confirma piezas</small></span></div>
         <ion-icon name="chevron-forward-outline"></ion-icon>
-        <div><b>3</b><span><strong>Guarda</strong><small>Crea el formato</small></span></div>
+        <div><b>3</b><span><strong>Traspasa</strong><small>Surte el carril</small></span></div>
       </section>
 
       <section class="scan-card">
@@ -253,27 +253,53 @@
         </section>
         <ng-template #sinSurtidoSistema><section class="last-system-load empty"><div class="last-load-icon"><ion-icon name="time-outline"></ion-icon></div><div><small>ÚLTIMO SURTIDO DESDE EL SISTEMA</small><strong>Sin cargas registradas</strong><span>Esta máquina todavía no tiene un surtido confirmado en el historial.</span></div></section></ng-template>
         <div class="capacity-warning" *ngIf="abasto.resumen.carriles_sin_capacidad"><ion-icon name="warning-outline"></ion-icon>{{ abasto.resumen.carriles_sin_capacidad }} carril(es) todavía no tienen capacidad configurada.</div>
-        <div class="control-only-notice"><ion-icon name="clipboard-outline"></ion-icon><div><strong>Formato de preparación</strong><span>Guardar aquí no descuenta CEDIS ni modifica el inventario de la máquina.</span></div></div>
+        <div class="control-only-notice"><ion-icon name="swap-horizontal-outline"></ion-icon><div><strong>Traspaso con trazabilidad</strong><span>Al ejecutar se descuenta del origen por lote/caducidad, se surte el carril y se genera folio en el ERP.</span></div></div>
         <section class="shortage-list" *ngIf="abasto.faltantes.length; else sinFaltantes">
           <article *ngFor="let item of abasto.faltantes">
             <div class="position-badge"><small>POSICIÓN</small><strong>{{ item.posicion }}</strong></div>
             <div class="shortage-main"><small>{{ item.indice_extension ? 'EXTENSIÓN ' + item.indice_extension : 'MAESTRA' }} · {{ item.numero_serie_maquina }} · ID {{ item.id_maquina }}</small><h3>{{ item.medicamento.nombre || item.medicamento.sustancia_activa || 'Medicamento sin nombre' }}</h3><p>{{ item.medicamento.clave || item.medicamento.codigo_barras || 'Sin clave' }}<ng-container *ngIf="item.medicamento.presentacion"> · {{ item.medicamento.presentacion }}</ng-container></p><div class="stock-line"><span>Actual <b>{{ item.cantidad_actual }}</b></span><span>Capacidad <b>{{ item.capacidad_maxima }}</b></span></div><div class="stock-progress"><i [style.width.%]="item.porcentaje"></i></div></div>
             <div class="missing-badge"><small>FALTAN</small><strong>{{ item.cantidad_faltante }}</strong><span>piezas</span></div>
-            <div class="cedis-availability" [class.unavailable]="item.estado_validacion !== 'disponible'">
-              <ion-icon [name]="item.estado_validacion === 'disponible' ? 'business-outline' : 'alert-circle-outline'"></ion-icon>
-              <span><small>ORIGEN VALIDADO</small><strong>{{ item.sucursal_origen || 'Sin sucursal disponible' }}</strong><b>{{ item.disponible_origen }} pieza(s) vigentes</b></span>
-              <p *ngIf="item.mensaje_validacion">{{ item.mensaje_validacion }}</p>
-            </div>
-            <div class="reabasto-capture" *ngIf="capturasReabasto[item.clave_carril] as captura">
-              <label class="quantity-field"><span>Piezas a preparar <b>máx. {{ item.cantidad_maxima_planeable }}</b></span><div><input type="number" inputmode="numeric" min="1" [max]="item.cantidad_maxima_planeable" [(ngModel)]="captura.cantidad" placeholder="0"><button type="button" (click)="usarCantidadSugerida(item)" [disabled]="item.cantidad_maxima_planeable <= 0">Usar máximo</button></div></label>
-              <label><span>Lote (opcional)</span><input [(ngModel)]="captura.numeroLote" maxlength="80" placeholder="Número de lote"></label>
-              <label><span>Caducidad (opcional)</span><input type="date" [(ngModel)]="captura.fechaCaducidad"></label>
-              <label class="capture-notes"><span>Observaciones</span><input [(ngModel)]="captura.observaciones" maxlength="500" placeholder="Nota para preparación"></label>
-              <button *ngIf="puedePrepararReabasto" (click)="guardarFormatoReabasto(item)" [disabled]="captura.guardando || item.estado_validacion !== 'disponible' || item.cantidad_maxima_planeable <= 0">
-                <ion-spinner name="crescent" *ngIf="captura.guardando"></ion-spinner><ion-icon name="save-outline" *ngIf="!captura.guardando"></ion-icon>{{ captura.guardando ? 'Guardando...' : 'Guardar formato' }}
+            <div class="traspaso-box" *ngIf="capturasReabasto[item.clave_carril] as captura">
+              <div class="origen-actual" [class.unavailable]="captura.idSucursalOrigen == null">
+                <ion-icon [name]="captura.idSucursalOrigen != null ? 'business-outline' : 'alert-circle-outline'"></ion-icon>
+                <span><small>ORIGEN DEL MEDICAMENTO</small><strong>{{ captura.sucursalOrigenNombre || 'Sin origen seleccionado' }}</strong><b>{{ captura.disponibleOrigen }} pieza(s) vigentes</b></span>
+                <button type="button" class="link-btn" (click)="cargarOrigenes(item)" [disabled]="captura.cargandoOrigenes">
+                  <ion-spinner name="crescent" *ngIf="captura.cargandoOrigenes"></ion-spinner>
+                  <ng-container *ngIf="!captura.cargandoOrigenes">{{ captura.mostrarOrigenes ? 'Actualizar' : 'Cambiar origen' }}</ng-container>
+                </button>
+              </div>
+
+              <div class="origen-lista" *ngIf="captura.mostrarOrigenes">
+                <p class="origen-vacio" *ngIf="!captura.origenes.length && !captura.cargandoOrigenes"><ion-icon name="information-circle-outline"></ion-icon>{{ captura.mensajeOrigenes || 'No hay sucursales con existencia vigente de este medicamento.' }}</p>
+                <button type="button" class="origen-opcion" *ngFor="let o of captura.origenes" [class.sel]="o.id_sucursal === captura.idSucursalOrigen" (click)="seleccionarOrigen(item, o)">
+                  <span class="oo-nombre">{{ o.nombre }}<em *ngIf="o.es_origen_del_qr">sugerido</em><i *ngIf="o.es_almacen">almacén</i></span>
+                  <span class="oo-disp">{{ o.disponible }} pzas</span>
+                </button>
+              </div>
+
+              <div class="lotes-box">
+                <div class="lote-row" *ngFor="let lote of captura.lotes; let i = index" [class.con-error]="lote.error">
+                  <label class="lote-lote"><span>Lote</span><input [(ngModel)]="lote.numeroLote" maxlength="80" placeholder="N.º de lote"></label>
+                  <label class="lote-cad"><span>Caducidad</span><input type="date" [(ngModel)]="lote.fechaCaducidad"></label>
+                  <label class="lote-cant"><span>Piezas</span><input type="number" inputmode="numeric" min="1" [(ngModel)]="lote.cantidad" placeholder="0"></label>
+                  <button type="button" class="lote-quitar" (click)="quitarLote(item, i)" [disabled]="captura.lotes.length <= 1" aria-label="Quitar lote"><ion-icon name="trash-outline"></ion-icon></button>
+                  <small class="lote-error" *ngIf="lote.error">{{ lote.error }}</small>
+                </div>
+                <div class="lotes-acciones">
+                  <button type="button" class="link-btn" (click)="agregarLote(item)"><ion-icon name="add-circle-outline"></ion-icon>Añadir lote</button>
+                  <button type="button" class="link-btn" (click)="usarCantidadSugerida(item)" [disabled]="item.cantidad_maxima_planeable <= 0">Usar máximo ({{ item.cantidad_maxima_planeable }})</button>
+                  <span class="lotes-total" [class.excede]="totalPiezas(captura) > item.cantidad_faltante || totalPiezas(captura) > captura.disponibleOrigen">Total <b>{{ totalPiezas(captura) }}</b> · caben {{ item.cantidad_faltante }}</span>
+                </div>
+              </div>
+
+              <div class="acceso-denegado" *ngIf="captura.sinAcceso"><ion-icon name="lock-closed-outline"></ion-icon><div><strong>{{ captura.mensajeAcceso || 'No tienes acceso a esta máquina.' }}</strong><span>Esta cuenta no está autorizada para esta operación. Contacta al administrador.</span></div></div>
+              <button *ngIf="puedePrepararReabasto && !captura.sinAcceso" class="btn-traspaso" (click)="ejecutarTraspaso(item)" [disabled]="!puedeEjecutar(item, captura)">
+                <ion-spinner name="crescent" *ngIf="captura.ejecutando"></ion-spinner>
+                <ion-icon name="swap-horizontal-outline" *ngIf="!captura.ejecutando"></ion-icon>
+                {{ captura.ejecutando ? 'Traspasando...' : 'Ejecutar traspaso' }}
               </button>
-              <div class="permission-note" *ngIf="!puedePrepararReabasto"><ion-icon name="lock-closed-outline"></ion-icon>Tu perfil puede consultar, pero no guardar formatos.</div>
-              <p class="capture-result" *ngIf="captura.mensaje"><ion-icon name="checkmark-circle-outline"></ion-icon>{{ captura.mensaje }}</p>
+              <div class="permission-note" *ngIf="!puedePrepararReabasto"><ion-icon name="lock-closed-outline"></ion-icon>Tu perfil puede consultar, pero no ejecutar traspasos.</div>
+              <p class="capture-result ok" *ngIf="captura.folio != null"><ion-icon name="checkmark-circle-outline"></ion-icon>Folio #{{ captura.folio }} · {{ captura.mensaje }}</p>
             </div>
           </article>
         </section>
