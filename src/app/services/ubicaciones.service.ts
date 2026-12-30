@@ -150,7 +150,7 @@ interface ApiEnvelope<T> { ok: boolean; data?: T; error?: string; meta?: unknown
 @Injectable({ providedIn: 'root' })
 export class UbicacionesService {
   private readonly sesionKey = 'ubicaciones_sesion_tecnica';
-  private readonly appVersion = 'App MDM 1.3.0';
+  private readonly appVersion = 'MDM Connect 1.3.1';
 
   constructor(private http: HttpClient) {}
 

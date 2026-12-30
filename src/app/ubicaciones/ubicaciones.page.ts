@@ -181,7 +181,7 @@ export class UbicacionesPage implements OnInit, OnDestroy {
 
   get nombreUsuario(): string { return this.sesion?.usuario.nombre || 'Técnico'; }
   get puedeEditar(): boolean { return this.sesion?.permisos?.['puede_editar_ubicaciones'] === true; }
-  get puedeCrear(): boolean { return this.sesion?.permisos?.['puede_crear_ubicaciones'] === true; }
+  get puedeCrear(): boolean { return false; }
   get puedeCambiarEstatus(): boolean { return this.sesion?.permisos?.['puede_cambiar_estatus_ubicacion'] === true; }
   get puedeEliminarFotos(): boolean { return this.sesion?.permisos?.['puede_eliminar_fotos_ubicacion'] === true; }
   get puedePrepararReabasto(): boolean { return this.sesion?.permisos?.['puede_preparar_reabasto'] === true; }

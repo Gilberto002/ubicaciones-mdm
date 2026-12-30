@@ -15,7 +15,7 @@
           <span><ion-icon name="cloud-offline-outline"></ion-icon> Borradores locales</span>
         </div>
       </div>
-      <div class="brand-rule"><i></i><span>App MDM</span></div>
+        <div class="brand-rule"><i></i><span>MDM Connect</span></div>
     </aside>
 
     <div class="login-form-panel">
@@ -41,10 +41,10 @@
         <button class="primary-button login-button" type="submit" [disabled]="cargando">
           <ion-spinner name="crescent" *ngIf="cargando"></ion-spinner>
           <ion-icon name="log-in-outline" *ngIf="!cargando"></ion-icon>
-          {{ cargando ? 'Validando acceso...' : 'Entrar a App MDM' }}
+          {{ cargando ? 'Validando acceso...' : 'Entrar a MDM Connect' }}
         </button>
         <div class="secure-note"><ion-icon name="shield-checkmark-outline"></ion-icon> Sesión protegida y válida por 12 horas</div>
-        <div class="login-foot">MDM · Operación de instalaciones</div>
+        <div class="login-foot">MDM Connect · Operación de instalaciones</div>
       </form>
     </div>
   </section>
@@ -54,7 +54,7 @@
       <button class="back-button" *ngIf="vista === 'detalle' || vista === 'formulario'" (click)="volver()" aria-label="Regresar a la pantalla anterior"><ion-icon name="arrow-back-outline"></ion-icon><span>Regresar</span></button>
       <div class="header-brand" *ngIf="esVistaPrincipal">
         <img class="header-logo" src="assets/img/logo.png" alt="MDM">
-        <div><strong>App MDM</strong><span>{{ vista === 'dashboard' ? 'Dashboard' : (vista === 'lista' ? 'Ubicaciones' : (vista === 'abasto' ? 'Máquinas' : 'Mi perfil')) }}</span></div>
+        <div><strong>MDM Connect</strong><span>{{ vista === 'dashboard' ? 'Dashboard' : (vista === 'lista' ? 'Ubicaciones asignadas' : (vista === 'abasto' ? 'Máquinas' : 'Mi perfil')) }}</span></div>
       </div>
       <div class="header-title" *ngIf="vista === 'detalle'"><span>Ficha técnica</span><strong>{{ detalle?.folio || 'Ubicación' }}</strong></div>
       <div class="header-title" *ngIf="vista === 'formulario'"><span>{{ formulario.id_ubicacion ? 'Editar ficha' : 'Nuevo registro' }}</span><strong>{{ pasos[paso].nombre }}</strong></div>
@@ -174,7 +174,7 @@
 
     <main class="main-container locations-view" *ngIf="vista === 'lista'">
       <section class="list-section">
-        <div class="section-heading"><div><span>Directorio</span><h2>Todas las ubicaciones</h2></div><button class="compact-add" *ngIf="puedeCrear" (click)="nuevaUbicacion()"><ion-icon name="add-outline"></ion-icon><span>Nueva</span></button></div>
+          <div class="section-heading"><div><span>Ruta asignada</span><h2>Ubicaciones asignadas</h2></div></div>
         <div class="tools-row">
           <div class="search-box"><ion-icon name="search-outline"></ion-icon><input [(ngModel)]="busqueda" (keyup.enter)="cargarUbicaciones()" placeholder="Buscar folio, sitio o municipio"><button *ngIf="busqueda" (click)="busqueda = ''; cargarUbicaciones()"><ion-icon name="close-circle"></ion-icon></button></div>
           <div class="filter-box"><ion-icon name="options-outline"></ion-icon><select [(ngModel)]="filtroEstatus" (change)="cargarUbicaciones()"><option value="">Todos los estados</option><option *ngFor="let estado of estados" [value]="estado.valor">{{ estado.etiqueta }}</option></select><ion-icon name="chevron-down" class="select-chevron"></ion-icon></div>
