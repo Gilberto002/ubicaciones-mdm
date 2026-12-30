@@ -344,7 +344,7 @@
 
     <ion-modal [isOpen]="mostrarReportes" (didDismiss)="cerrarReportes()" class="reports-modal">
       <ng-template>
-        <ion-header><ion-toolbar><ion-title>Chat de reportes</ion-title><ion-buttons slot="end"><ion-button (click)="cerrarReportes()">Cerrar</ion-button></ion-buttons></ion-toolbar></ion-header>
+        <ion-header><ion-toolbar><ion-title>Chat de reportes</ion-title><ion-buttons slot="end"><ion-button color="primary" [disabled]="reporteEnviando" (click)="enviarReporte()">Enviar reporte</ion-button><ion-button (click)="cerrarReportes()">Cerrar</ion-button></ion-buttons></ion-toolbar></ion-header>
         <ion-content class="ion-padding report-content">
           <p class="report-intro">Selecciona el área, escribe el problema y pulsa “Enviar reporte”. El reporte se guarda en el sistema y aparece arriba en el chat para darle seguimiento.</p>
           <div class="report-list" *ngIf="reportes.length; else sinReportes"><article *ngFor="let reporte of reportes"><strong>{{ reporte.asunto }}</strong><p>{{ reporte.mensaje }}</p><small>{{ reporte.categoria === 'internet_red' ? 'TI / internet' : reporte.categoria === 'mantenimiento' ? 'Mantenimiento' : reporte.categoria === 'acceso' ? 'Ingreso' : reporte.categoria === 'vending' ? 'Vending' : 'Otro' }} · {{ reporte.prioridad }} · {{ reporte.estatus }}</small></article></div>
