@@ -96,6 +96,16 @@
           <span class="stat-icon"><ion-icon name="cube-outline"></ion-icon></span><div><small>Despliegue</small><strong>{{ resumen.instalada }}</strong><em>instaladas</em></div>
         </button>
       </section>
+      <section class="installation-panel">
+        <div class="dashboard-section-title"><div><span>Control de instalación</span><h2>Avance de mi ruta</h2></div><small>Asignaciones del administrador</small></div>
+        <div class="installation-summary">
+          <div><ion-icon name="construct-outline"></ion-icon><span><strong>{{ equiposAsignados }}</strong><small>equipos asignados</small></span></div>
+          <div><ion-icon name="location-outline"></ion-icon><span><strong>{{ resumen.total - resumen.instalada }}</strong><small>puntos pendientes</small></span></div>
+          <div><ion-icon name="speedometer-outline"></ion-icon><span><strong>{{ avanceInstalacion }}%</strong><small>avance promedio</small></span></div>
+        </div>
+        <div class="installation-progress"><span><b>Avance de instalación</b><strong>{{ avanceInstalacion }}%</strong></span><i><b [style.width.%]="avanceInstalacion"></b></i></div>
+        <p class="installation-help">Aquí se reflejan las sucursales, equipos y avances que el administrador asignó a tu usuario.</p>
+      </section>
 
       <section class="field-support-card">
         <div class="field-support-heading"><div><span>Mi ruta</span><h2>{{ instalacionesPendientes }} instalaciones pendientes</h2><p>Consulta la ruta asignada, comparte tu ubicación y reporta cualquier bloqueo desde aquí.</p></div><ion-icon name="navigate-circle-outline"></ion-icon></div>
@@ -193,7 +203,7 @@
             <figure class="location-visual">
               <img [src]="imagenUbicacion(ubicacion)" (error)="usarImagenHospital($event)" alt="" loading="lazy">
             </figure>
-            <div class="location-main"><span>{{ ubicacion.institucion }}</span><h3>{{ ubicacion.nombre_sitio }}</h3><p><ion-icon name="location-outline"></ion-icon>{{ ubicacion.direccion }}</p></div>
+            <div class="location-main"><span>{{ ubicacion.institucion }}</span><h3>{{ ubicacion.nombre_sitio }}</h3><p><ion-icon name="location-outline"></ion-icon>{{ ubicacion.direccion }}</p><small class="assignment-line" *ngIf="$any(ubicacion).equipo_numero_serie"><ion-icon name="hardware-chip-outline"></ion-icon>Equipo {{ $any(ubicacion).equipo_numero_serie }} · {{ $any(ubicacion).porcentaje_avance || 0 }}% avance</small></div>
             <div class="location-meta">
               <span><ion-icon name="calendar-clear-outline"></ion-icon>{{ fechaLegible(ubicacion.fecha_visita) }}</span>
               <span><ion-icon name="images-outline"></ion-icon>{{ ubicacion.total_fotos || 0 }} fotos</span>
@@ -398,6 +408,7 @@
             <div class="service-block"><span class="service-icon connectivity"><ion-icon name="wifi"></ion-icon></span><div><small>Conectividad</small><h3>{{ detalle.tipo_internet || 'Por validar' }}</h3><p>{{ $any(detalle).proveedor_internet || 'Sin proveedor' }} · {{ $any(detalle).nivel_senal || 'Señal no medida' }}</p></div></div>
           </article>
           <article class="info-card contact-card"><div class="card-heading"><span><ion-icon name="person-outline"></ion-icon></span><div><small>Contacto responsable</small><h2>{{ detalle.contacto_nombre || 'Sin contacto' }}</h2></div></div><p>{{ $any(detalle).contacto_cargo || 'Cargo no especificado' }}</p><a *ngIf="detalle.contacto_telefono" [href]="'tel:' + detalle.contacto_telefono"><ion-icon name="call-outline"></ion-icon>{{ detalle.contacto_telefono }}</a><a *ngIf="$any(detalle).contacto_email" [href]="'mailto:' + $any(detalle).contacto_email"><ion-icon name="mail-outline"></ion-icon>{{ $any(detalle).contacto_email }}</a></article>
+          <article class="info-card installation-detail-card"><div class="card-heading"><span><ion-icon name="construct-outline"></ion-icon></span><div><small>Asignación operativa</small><h2>Equipo e instalación</h2></div></div><div class="facts-list"><div><small>Ruta</small><strong>{{ $any(detalle).ruta_clave || 'Sin ruta' }} · {{ $any(detalle).ruta_nombre || '' }}</strong></div><div><small>Equipo asignado</small><strong>{{ $any(detalle).equipo_numero_serie || 'Pendiente de asignar' }}</strong></div><div><small>Avance</small><strong>{{ $any(detalle).porcentaje_avance || 0 }}% · {{ $any(detalle).estatus_instalacion || 'pendiente' }}</strong></div></div><div class="installation-actions"><button class="secondary-button" (click)="actualizarVisita('en_proceso')"><ion-icon name="play-outline"></ion-icon>Iniciar instalación</button><button class="primary-button" (click)="actualizarVisita('visitada')"><ion-icon name="checkmark-done-outline"></ion-icon>Marcar instalada</button><button class="link-button" (click)="actualizarVisita('omitida')">Reportar bloqueo</button></div></article>
           <article class="info-card status-card" *ngIf="puedeCambiarEstatus"><div class="card-heading"><span><ion-icon name="git-branch-outline"></ion-icon></span><div><small>Flujo operativo</small><h2>Actualizar estado</h2></div></div><button *ngFor="let estado of estados" [class.current]="detalle.estatus === estado.valor" (click)="cambiarEstatus(estado.valor)"><i></i><span>{{ estado.etiqueta }}</span><ion-icon [name]="detalle.estatus === estado.valor ? 'checkmark-circle' : 'chevron-forward'"></ion-icon></button></article>
         </aside>
       </section>

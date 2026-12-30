@@ -24,7 +24,8 @@ export interface RutaAsignada {
   destino_direccion?: string | null; destino_latitud?: number | string | null;
   destino_longitud?: number | string | null; fecha_limite?: string | null;
   fecha_salida_programada?: string | null; estatus: string; distancia_km?: number | null;
-  total_sucursales?: number; sucursales_visitadas?: number;
+  total_sucursales?: number; sucursales_visitadas?: number; total_equipos?: number;
+  avance_instalacion?: number;
 }
 
 export interface ReporteCampo {
@@ -226,6 +227,12 @@ export class UbicacionesService {
 
   detalle(id: number): Observable<UbicacionDetalle> {
     return this.post<UbicacionDetalle>('android_ubicacion_detalle.php', { id_ubicacion: id });
+  }
+
+  actualizarVisita(idUbicacion: number, estatus: 'pendiente' | 'en_proceso' | 'visitada' | 'omitida', observaciones = ''): Observable<{ actualizado: boolean }> {
+    return this.post<{ actualizado: boolean }>('android_ubicacion_visita.php', {
+      id_ubicacion: idUbicacion, estatus, observaciones, app_version: this.appVersion
+    });
   }
 
   guardar(datos: Record<string, unknown>, fotos: FotoPendiente[]): Observable<{ id_ubicacion: number; accion: string }> {

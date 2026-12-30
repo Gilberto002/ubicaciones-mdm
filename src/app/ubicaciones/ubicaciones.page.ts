@@ -189,6 +189,12 @@ export class UbicacionesPage implements OnInit, OnDestroy {
   get esVistaPrincipal(): boolean { return this.vista === 'dashboard' || this.vista === 'lista' || this.vista === 'abasto' || this.vista === 'perfil'; }
   get totalBorradores(): number { return localStorage.getItem('ubicaciones_borrador') ? 1 : 0; }
   get instalacionesPendientes(): number { return Math.max(0, this.resumen.total - this.resumen.instalada); }
+  get equiposAsignados(): number { return new Set(this.ubicaciones.map(item => Number(item['id_maquina'] || 0)).filter(Boolean)).size; }
+  get avanceInstalacion(): number {
+    if (!this.ubicaciones.length) return 0;
+    const total = this.ubicaciones.reduce((sum, item) => sum + Number(item['porcentaje_avance'] || 0), 0);
+    return Math.round(total / this.ubicaciones.length);
+  }
   telefonoLink(telefono: string): string { return `tel:${telefono.replace(/[^0-9+]/g, '')}`; }
 
   get perfilUbicaciones(): string { return String(this.sesion?.permisos?.['perfil_ubicaciones'] || this.sesion?.usuario.rol_ubicaciones || 'planeacion'); }
@@ -256,7 +262,7 @@ export class UbicacionesPage implements OnInit, OnDestroy {
     this.cargando = true; this.error = '';
     try {
       this.sesion = await firstValueFrom(this.api.iniciarSesion(this.email.trim(), this.password));
-      this.password = ''; this.vista = 'dashboard'; await this.cargarUbicaciones();
+      this.password = ''; this.vista = 'dashboard'; await this.cargarUbicaciones(); await this.cargarRutasAsignadas(); await this.cargarReportes();
     } catch (error) { this.error = this.mensajeError(error); }
     finally { this.cargando = false; }
   }
@@ -688,6 +694,28 @@ export class UbicacionesPage implements OnInit, OnDestroy {
       buttons: [{ text: 'Cancelar', role: 'cancel' }, { text: 'Confirmar', handler: () => void this.confirmarEstatus(estatus) }]
     });
     await alerta.present();
+  }
+
+  async actualizarVisita(estatus: 'en_proceso' | 'visitada' | 'omitida'): Promise<void> {
+    if (!this.detalle) return;
+    const mensaje = estatus === 'visitada' ? 'La ubicación quedará marcada como visitada e instalada.'
+      : estatus === 'omitida' ? 'La ubicación quedará bloqueada para revisión.'
+      : 'Se iniciará el trabajo de instalación en esta ubicación.';
+    const alerta = await this.alertController.create({
+      header: 'Actualizar avance', message: mensaje,
+      buttons: [{ text: 'Cancelar', role: 'cancel' }, { text: 'Confirmar', handler: () => void this.confirmarVisita(estatus) }]
+    });
+    await alerta.present();
+  }
+
+  private async confirmarVisita(estatus: 'en_proceso' | 'visitada' | 'omitida'): Promise<void> {
+    if (!this.detalle) return;
+    try {
+      await firstValueFrom(this.api.actualizarVisita(this.detalle.id_ubicacion, estatus));
+      await this.toast(estatus === 'visitada' ? 'Instalación registrada.' : 'Avance actualizado.', 'success');
+      await this.cargarUbicaciones();
+      await this.abrirDetalle(this.detalle);
+    } catch (error) { await this.toast(this.mensajeError(error), 'error'); }
   }
 
   async alternarSeguimiento(): Promise<void> {
