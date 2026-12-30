@@ -14,7 +14,8 @@ import {
 } from '@capacitor/barcode-scanner';
 import { firstValueFrom } from 'rxjs';
 import {
-  AbastoQrFaltante, AbastoQrResultado, EstatusUbicacion, FotoPendiente, ReabastoControl, SesionUbicaciones, TipoFoto,
+  AbastoQrFaltante, AbastoQrResultado, AccesoMaquinaError, EstatusUbicacion, FotoPendiente, LoteTraspaso, OrigenCandidato,
+  ReabastoControl, SesionUbicaciones, TipoFoto, TraspasoValidacionError,
   UbicacionDetalle, UbicacionResumen, UbicacionesService, RutaAsignada, ReporteCampo
 } from '../services/ubicaciones.service';
 
@@ -35,9 +36,13 @@ interface FormularioUbicacion {
 }
 
 interface EvidenciaLocal extends FotoPendiente { preview: string; }
+interface LoteCaptura { numeroLote: string; fechaCaducidad: string; cantidad: number | null; error: string; }
 interface CapturaReabasto {
-  cantidad: number | null; numeroLote: string; fechaCaducidad: string;
-  observaciones: string; guardando: boolean; mensaje: string;
+  idSucursalOrigen: number | null; sucursalOrigenNombre: string; disponibleOrigen: number;
+  mostrarOrigenes: boolean; cargandoOrigenes: boolean; estadoOrigenes: string; mensajeOrigenes: string;
+  origenes: OrigenCandidato[]; lotes: LoteCaptura[];
+  ejecutando: boolean; mensaje: string; folio: number | null;
+  sinAcceso: boolean; mensajeAcceso: string;
 }
 
 interface IndicadorDashboard {
@@ -325,10 +330,7 @@ export class UbicacionesPage implements OnInit, OnDestroy {
       this.abastoQr = await firstValueFrom(this.api.consultarAbastoQr(codigo));
       this.capturasReabasto = {};
       for (const item of this.abastoQr.faltantes) {
-        this.capturasReabasto[item.clave_carril] = {
-          cantidad: item.cantidad_maxima_planeable > 0 ? item.cantidad_maxima_planeable : null,
-          numeroLote: '', fechaCaducidad: '', observaciones: '', guardando: false, mensaje: ''
-        };
+        this.capturasReabasto[item.clave_carril] = this.nuevaCaptura(item);
       }
       await this.cargarHistorialReabasto();
     } catch (error) {
@@ -347,44 +349,154 @@ export class UbicacionesPage implements OnInit, OnDestroy {
     this.error = '';
   }
 
-  async guardarFormatoReabasto(item: AbastoQrFaltante): Promise<void> {
+  private nuevaCaptura(item: AbastoQrFaltante): CapturaReabasto {
+    return {
+      idSucursalOrigen: item.id_sucursal_origen ?? null,
+      sucursalOrigenNombre: item.sucursal_origen || '',
+      disponibleOrigen: item.disponible_origen || 0,
+      mostrarOrigenes: false, cargandoOrigenes: false,
+      estadoOrigenes: item.estado_validacion, mensajeOrigenes: '',
+      origenes: [],
+      lotes: [this.nuevoLote(item.cantidad_maxima_planeable > 0 ? item.cantidad_maxima_planeable : null)],
+      ejecutando: false, mensaje: '', folio: null,
+      sinAcceso: false, mensajeAcceso: ''
+    };
+  }
+
+  private nuevoLote(cantidad: number | null = null): LoteCaptura {
+    return { numeroLote: '', fechaCaducidad: '', cantidad, error: '' };
+  }
+
+  async cargarOrigenes(item: AbastoQrFaltante): Promise<void> {
     const captura = this.capturasReabasto[item.clave_carril];
-    if (!captura || captura.guardando) return;
-    const cantidad = Number(captura.cantidad);
-    if (!Number.isInteger(cantidad) || cantidad <= 0) {
-      await this.toast('Captura una cantidad de piezas mayor a cero.', 'warning');
+    if (!captura) return;
+    captura.mostrarOrigenes = true;
+    captura.cargandoOrigenes = true;
+    captura.mensajeOrigenes = '';
+    try {
+      const res = await firstValueFrom(this.api.listarOrigenesCarril(item.id_maquina, item.numero_carril));
+      captura.sinAcceso = false;
+      captura.mensajeAcceso = '';
+      captura.origenes = res.origenes || [];
+      captura.estadoOrigenes = res.estado_validacion;
+      captura.mensajeOrigenes = res.mensaje_validacion || '';
+      // refresca el hueco real del carril con el dato fresco de B (evita 422 por espacio)
+      if (res.carril) {
+        if (typeof res.carril.capacidad_maxima === 'number') item.capacidad_maxima = res.carril.capacidad_maxima;
+        if (typeof res.carril.cantidad_faltante === 'number') item.cantidad_faltante = res.carril.cantidad_faltante;
+      }
+      // si el QR no traía origen y hay candidatos, preselecciona el sugerido o el primero
+      if (captura.idSucursalOrigen == null && captura.origenes.length) {
+        const sug = captura.origenes.find(o => o.es_origen_del_qr) || captura.origenes[0];
+        this.seleccionarOrigen(item, sug);
+      }
+    } catch (error) {
+      captura.mostrarOrigenes = false;
+      if (error instanceof AccesoMaquinaError) {
+        captura.sinAcceso = true;
+        captura.mensajeAcceso = error.message;
+      } else {
+        await this.toast(this.mensajeError(error), 'error');
+      }
+    } finally {
+      captura.cargandoOrigenes = false;
+    }
+  }
+
+  seleccionarOrigen(item: AbastoQrFaltante, origen: OrigenCandidato): void {
+    const captura = this.capturasReabasto[item.clave_carril];
+    if (!captura) return;
+    captura.idSucursalOrigen = origen.id_sucursal;
+    captura.sucursalOrigenNombre = origen.nombre;
+    captura.disponibleOrigen = origen.disponible;
+  }
+
+  agregarLote(item: AbastoQrFaltante): void {
+    const captura = this.capturasReabasto[item.clave_carril];
+    if (captura) captura.lotes.push(this.nuevoLote());
+  }
+
+  quitarLote(item: AbastoQrFaltante, indice: number): void {
+    const captura = this.capturasReabasto[item.clave_carril];
+    if (captura && captura.lotes.length > 1) captura.lotes.splice(indice, 1);
+  }
+
+  totalPiezas(captura: CapturaReabasto): number {
+    return captura.lotes.reduce((s, l) => s + (Number(l.cantidad) || 0), 0);
+  }
+
+  puedeEjecutar(item: AbastoQrFaltante, captura: CapturaReabasto): boolean {
+    return this.puedePrepararReabasto
+      && !captura.sinAcceso
+      && captura.idSucursalOrigen != null
+      && captura.disponibleOrigen > 0
+      && this.totalPiezas(captura) > 0
+      && !captura.ejecutando;
+  }
+
+  async ejecutarTraspaso(item: AbastoQrFaltante): Promise<void> {
+    const captura = this.capturasReabasto[item.clave_carril];
+    if (!captura || captura.ejecutando) return;
+    captura.lotes.forEach(l => l.error = '');
+
+    if (captura.idSucursalOrigen == null) {
+      await this.toast('Elige primero de dónde sale el medicamento.', 'warning');
       return;
     }
-    if (cantidad > item.cantidad_faltante) {
+    const total = this.totalPiezas(captura);
+    if (total <= 0) {
+      await this.toast('Captura al menos un lote con cantidad mayor a cero.', 'warning');
+      return;
+    }
+    if (total > item.cantidad_faltante) {
       await this.toast(`El carril solo tiene espacio para ${item.cantidad_faltante} pieza(s).`, 'warning');
       return;
     }
-    if (cantidad > item.disponible_origen) {
-      await this.toast(`La sucursal de origen solo tiene ${item.disponible_origen} pieza(s) vigentes.`, 'warning');
+    if (total > captura.disponibleOrigen) {
+      await this.toast(`El origen solo tiene ${captura.disponibleOrigen} pieza(s) vigentes.`, 'warning');
       return;
     }
 
-    captura.guardando = true;
+    const lotes: LoteTraspaso[] = captura.lotes.map(l => ({
+      numero_lote: l.numeroLote.trim(), fecha_caducidad: l.fechaCaducidad, cantidad: Number(l.cantidad)
+    }));
+
+    captura.ejecutando = true;
     captura.mensaje = '';
     try {
-      const idOperacion = globalThis.crypto?.randomUUID?.()
-        ?? `mdm-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-      const registro = await firstValueFrom(this.api.guardarFormatoReabasto({
-        id_operacion: idOperacion,
+      const res = await firstValueFrom(this.api.ejecutarTraspasoCarril({
         id_maquina: item.id_maquina,
         numero_carril: item.numero_carril,
-        cantidad_planeada: cantidad,
-        numero_lote: captura.numeroLote.trim(),
-        fecha_caducidad: captura.fechaCaducidad,
-        observaciones: captura.observaciones.trim()
+        id_sucursal_origen: captura.idSucursalOrigen,
+        codigo_barras: item.medicamento?.codigo_barras || undefined,
+        lotes
       }));
-      captura.mensaje = `Formato #${registro.id_control} guardado. No se modifico inventario.`;
-      await this.toast('Formato guardado en la tabla de control. No se descontaron piezas.', 'success');
+      captura.folio = res.id_reabastecimiento;
+      captura.mensaje = res.mensaje || `Traspaso aplicado: ${res.piezas_traspasadas} pieza(s).`;
+      // refresca el carril con la respuesta, sin volver a llamar al QR
+      item.cantidad_actual = res.cantidad_nueva;
+      if (res.capacidad_maxima) item.capacidad_maxima = res.capacidad_maxima;
+      item.cantidad_faltante = Math.max(0, item.capacidad_maxima - item.cantidad_actual);
+      item.porcentaje = item.capacidad_maxima ? Math.round((item.cantidad_actual / item.capacidad_maxima) * 100) : item.porcentaje;
+      captura.disponibleOrigen = Math.max(0, captura.disponibleOrigen - res.piezas_traspasadas);
+      captura.lotes = [this.nuevoLote()];
+      await this.toast('Traspaso aplicado. Inventario actualizado.', 'success');
       await this.cargarHistorialReabasto();
     } catch (error) {
-      await this.toast(this.mensajeError(error), 'error');
+      if (error instanceof AccesoMaquinaError) {
+        captura.sinAcceso = true;
+        captura.mensajeAcceso = error.message;
+      } else if (error instanceof TraspasoValidacionError) {
+        for (const e of error.errores) {
+          const l = captura.lotes[e.fila - 1];
+          if (l) l.error = e.error;
+        }
+        await this.toast('Revisa los lotes marcados en rojo.', 'warning');
+      } else {
+        await this.toast(this.mensajeError(error), 'error');
+      }
     } finally {
-      captura.guardando = false;
+      captura.ejecutando = false;
     }
   }
 
@@ -414,7 +526,7 @@ export class UbicacionesPage implements OnInit, OnDestroy {
 
   usarCantidadSugerida(item: AbastoQrFaltante): void {
     const captura = this.capturasReabasto[item.clave_carril];
-    if (captura) captura.cantidad = item.cantidad_maxima_planeable > 0 ? item.cantidad_maxima_planeable : null;
+    if (captura && captura.lotes[0]) captura.lotes[0].cantidad = item.cantidad_maxima_planeable > 0 ? item.cantidad_maxima_planeable : null;
   }
 
   imagenUbicacion(ubicacion: UbicacionResumen): string {
