@@ -163,7 +163,7 @@ export class UbicacionesPage implements OnInit, OnDestroy {
       this.sesion = null;
     }
     if (this.sesion) {
-      this.vista = 'dashboard'; void this.cargarUbicaciones(); void this.cargarRutasAsignadas(); void this.cargarReportes();
+      this.vista = 'dashboard'; void this.cargarUbicaciones(); void this.cargarRutasAsignadas();
       if (Capacitor.isNativePlatform()) void BackgroundLocation.isActive().then(r => { this.seguimientoActivo = r.activo; this.seguimientoNativo = r.activo; }).catch(() => {});
     }
     void CapacitorApp.addListener('backButton', () => {
@@ -262,7 +262,7 @@ export class UbicacionesPage implements OnInit, OnDestroy {
     this.cargando = true; this.error = '';
     try {
       this.sesion = await firstValueFrom(this.api.iniciarSesion(this.email.trim(), this.password));
-      this.password = ''; this.vista = 'dashboard'; await this.cargarUbicaciones(); await this.cargarRutasAsignadas(); await this.cargarReportes();
+      this.password = ''; this.vista = 'dashboard'; await this.cargarUbicaciones(); await this.cargarRutasAsignadas();
     } catch (error) { this.error = this.mensajeError(error); }
     finally { this.cargando = false; }
   }
