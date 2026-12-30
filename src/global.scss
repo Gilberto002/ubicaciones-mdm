@@ -1,0 +1,50 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+@import "@ionic/angular/css/flex-utils.css";
+@import "@ionic/angular/css/padding.css";
+
+* { box-sizing: border-box; }
+
+html, body { background: #f2f4f2; font-family: 'Manrope', system-ui, sans-serif; }
+
+button, input, textarea, select { font: inherit; }
+
+ion-toast.ml-toast {
+  --width: min(92vw, 430px);
+  --max-width: 430px;
+  --border-radius: 18px;
+  --box-shadow: 0 20px 60px rgba(13, 31, 53, 0.22);
+  --background: rgba(255, 255, 255, 0.98);
+  --color: #10243a;
+  --button-color: #10243a;
+  --min-height: 66px;
+  --border-width: 1px;
+  --border-style: solid;
+  --border-color: rgba(148, 163, 184, 0.25);
+}
+
+ion-toast.ml-toast-success { --border-color: rgba(13, 148, 136, 0.55); --button-color: #0d9488; }
+ion-toast.ml-toast-error { --border-color: rgba(220, 38, 38, 0.45); --button-color: #dc2626; }
+ion-toast.ml-toast-warning { --border-color: rgba(245, 158, 11, 0.55); --button-color: #b45309; }
+
+ion-alert {
+  --width: min(90vw, 370px);
+  --max-width: 370px;
+  --border-radius: 22px;
+  --background: #fff;
+  --box-shadow: 0 22px 60px rgba(13, 31, 53, 0.22);
+}
+
+ion-alert .alert-title { color: #10243a; font-size: 1.15rem; font-weight: 800; }
+ion-alert .alert-message { color: #64748b; font-size: 0.93rem; line-height: 1.5; }
+ion-alert .alert-button { color: #0d9488; font-weight: 800; text-transform: none; }
+
+/* App MDM · flujo guiado y trazabilidad en la ficha de máquina. */
+.app-shell .abasto-steps{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0;padding:11px 12px;border:1px solid #e1e6f4;border-radius:14px;background:#fff}
+.app-shell .abasto-steps>div{display:flex;align-items:center;gap:7px;min-width:0}.app-shell .abasto-steps>div>b{width:24px;height:24px;flex:0 0 auto;display:grid;place-items:center;border-radius:8px;color:#fff;background:#5369d8;font-size:.62rem}.app-shell .abasto-steps span,.app-shell .abasto-steps strong,.app-shell .abasto-steps small{display:block}.app-shell .abasto-steps strong{color:#25304d;font-size:.61rem}.app-shell .abasto-steps small{margin-top:1px;color:#8991a5;font-size:.48rem}.app-shell .abasto-steps>ion-icon{flex:0 0 auto;color:#b0b7c8;font-size:13px}
+.app-shell .last-system-load{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center;margin:10px 0;padding:13px;border:1px solid #cfe7d7;border-radius:14px;background:#f2faf5}.app-shell .last-system-load.empty{grid-template-columns:42px minmax(0,1fr);border-color:#e2e6ef;background:#f7f8fb}.app-shell .last-load-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;color:#237647;background:#dff3e6}.app-shell .last-system-load.empty .last-load-icon{color:#707b93;background:#e9ecf2}.app-shell .last-load-icon ion-icon{font-size:22px}.app-shell .last-system-load small,.app-shell .last-system-load strong,.app-shell .last-system-load span,.app-shell .last-system-load em{display:block}.app-shell .last-system-load small{color:#397b53;font-size:.51rem;font-weight:900;letter-spacing:.07em}.app-shell .last-system-load strong{margin-top:3px;color:#183725;font-size:.72rem}.app-shell .last-system-load span{margin-top:2px;color:#668171;font-size:.56rem}.app-shell .last-system-load em{max-width:100%;margin-top:5px;overflow:hidden;color:#6d7b72;font-size:.5rem;font-style:normal;text-overflow:ellipsis;white-space:nowrap}.app-shell .last-system-load em ion-icon{margin-right:3px;vertical-align:-2px}.app-shell .last-system-load>b{align-self:start;padding:5px 7px;border-radius:8px;color:#31734c;background:#dff3e6;font-size:.54rem}
+.app-shell .reabasto-capture .quantity-field{grid-column:1/-1}.app-shell .quantity-field>span{display:flex!important;justify-content:space-between;align-items:center}.app-shell .quantity-field>span b{color:#5369d8}.app-shell .quantity-field>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}.app-shell .quantity-field>div button{min-height:40px;padding:0 13px;color:#4358bd;background:#eef0ff;white-space:nowrap}

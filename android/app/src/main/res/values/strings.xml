@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">App MDM</string>
+    <string name="title_activity_main">App MDM</string>
+    <string name="package_name">mx.cliente.ubicaciones</string>
+    <string name="custom_url_scheme">mx.cliente.ubicaciones</string>
+</resources>

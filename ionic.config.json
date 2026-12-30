@@ -1,0 +1,5 @@
+{
+  "name": "App MDM",
+  "integrations": { "capacitor": {} },
+  "type": "angular"
+}
