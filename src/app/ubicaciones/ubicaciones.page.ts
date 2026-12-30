@@ -125,12 +125,10 @@ export class UbicacionesPage implements OnInit, OnDestroy {
   institucionesDashboard: InstitucionDashboard[] = [];
   readonly fechaDashboard = new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
   readonly contactosSoporte: ContactoSoporte[] = [
-    { area: 'TI / Internet', nombre: 'Director de TI', telefono: '55 0000 1001', icono: 'wifi-outline', nota: 'Internet, Wi-Fi y redes' },
-    { area: 'TI / Redes', nombre: 'Mesa de ayuda TI', telefono: '55 0000 1002', icono: 'desktop-outline', nota: 'Usuarios, accesos y conectividad' },
-    { area: 'Mantenimiento', nombre: 'Director de mantenimiento', telefono: '55 0000 1003', icono: 'construct-outline', nota: 'Fallas físicas y reparaciones' },
-    { area: 'Ingreso', nombre: 'Coordinación de accesos', telefono: '55 0000 1004', icono: 'key-outline', nota: 'Permisos, caseta e ingreso' },
-    { area: 'Vending', nombre: 'Director de vending', telefono: '55 0000 1005', icono: 'cube-outline', nota: 'Máquinas e instalación' },
-    { area: 'Vending', nombre: 'Soporte operativo', telefono: '55 0000 1006', icono: 'call-outline', nota: 'Problemas urgentes en ruta' }
+    { area: 'Mantenimiento', nombre: 'Gustavo Alberto', telefono: '5635808952', icono: 'construct-outline', nota: 'Mantenimiento y reparaciones' },
+    { area: 'TI / Redes', nombre: 'Eikar', telefono: '5610134740', icono: 'desktop-outline', nota: 'Soporte de TI y conectividad' },
+    { area: 'TI / Internet', nombre: 'Jonathan', telefono: '5611234476', icono: 'wifi-outline', nota: 'Director de TI' },
+    { area: 'Torre de Control', nombre: 'Torre de Control', telefono: '5513954603', icono: 'shield-checkmark-outline', nota: 'Monitoreo y atención operativa' }
   ];
 
   readonly pasos = [

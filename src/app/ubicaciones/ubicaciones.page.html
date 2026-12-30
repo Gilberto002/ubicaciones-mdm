@@ -105,7 +105,7 @@
       </section>
       <section class="contacts-card">
         <div class="dashboard-section-title"><div><span>Ayuda en campo</span><h2>Contactos de soporte</h2></div><small>Números de propuesta</small></div>
-        <p class="contacts-note">Estos teléfonos son ficticios para la propuesta. Se reemplazarán por los números oficiales antes de publicar.</p>
+        <p class="contacts-note">Contactos oficiales de soporte operativo.</p>
         <div class="contacts-grid"><article *ngFor="let contacto of contactosSoporte"><span class="contact-icon"><ion-icon [name]="contacto.icono"></ion-icon></span><div><small>{{ contacto.area }}</small><strong>{{ contacto.nombre }}</strong><span>{{ contacto.nota }}</span><a [href]="telefonoLink(contacto.telefono)">{{ contacto.telefono }}</a></div></article></div>
       </section>
 
