@@ -19,10 +19,12 @@ export interface UbicacionOperativa {
 }
 
 export interface RutaAsignada {
-  id_viaje: number; id_maquina: number; numero_serie: string; destino_nombre: string;
+  id_viaje: number; id_ruta?: number; clave?: string; nombre?: string;
+  id_maquina?: number; numero_serie?: string; destino_nombre?: string;
   destino_direccion?: string | null; destino_latitud?: number | string | null;
   destino_longitud?: number | string | null; fecha_limite?: string | null;
   fecha_salida_programada?: string | null; estatus: string; distancia_km?: number | null;
+  total_sucursales?: number; sucursales_visitadas?: number;
 }
 
 export interface ReporteCampo {
