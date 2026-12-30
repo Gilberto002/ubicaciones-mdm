@@ -108,7 +108,7 @@
       </section>
 
       <section class="field-support-card">
-        <div class="field-support-heading"><div><span>Mi ruta</span><h2>{{ instalacionesPendientes }} instalaciones pendientes</h2><p>Consulta la ruta asignada, comparte tu ubicación y reporta cualquier bloqueo desde aquí.</p></div><ion-icon name="navigate-circle-outline"></ion-icon></div>
+        <div class="field-support-heading"><div><span>Mi ruta</span><h2>{{ instalacionesPendientes }} instalaciones pendientes</h2><p>Consulta las ubicaciones, equipos y avances asignados por el administrador.</p></div><ion-icon name="navigate-circle-outline"></ion-icon></div>
         <div class="field-route-summary" *ngIf="rutasAsignadas.length; else noRutaDashboard"><strong>{{ rutasAsignadas[0].destino_nombre }}</strong><span>{{ rutasAsignadas[0].destino_direccion || 'Dirección pendiente' }}</span><small>{{ rutasAsignadas[0].estatus === 'en_ruta' ? 'En ruta' : 'Programada' }} · Límite {{ fechaLegible(rutasAsignadas[0].fecha_limite || undefined) }}</small></div>
         <ng-template #noRutaDashboard><div class="field-route-summary empty"><strong>Aún no tienes una ruta asignada</strong><span>Cuando te asignen una visita aparecerá aquí con sus datos importantes.</span></div></ng-template>
         <div class="field-support-actions"><button class="secondary-button" (click)="cambiarSeccion('perfil')"><ion-icon name="map-outline"></ion-icon>Ver mi ruta</button><button class="primary-button" (click)="abrirReportes()"><ion-icon name="chatbubble-ellipses-outline"></ion-icon>Reportar problema</button></div>
