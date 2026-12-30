@@ -126,8 +126,8 @@ export class UbicacionesPage implements OnInit, OnDestroy {
   readonly fechaDashboard = new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
   readonly contactosSoporte: ContactoSoporte[] = [
     { area: 'Mantenimiento', nombre: 'Gustavo Alberto', telefono: '5635808952', icono: 'construct-outline', nota: 'Mantenimiento y reparaciones' },
-    { area: 'TI / Redes', nombre: 'Eikar', telefono: '5610134740', icono: 'desktop-outline', nota: 'Soporte de TI y conectividad' },
-    { area: 'TI / Internet', nombre: 'Jonathan', telefono: '5611234476', icono: 'wifi-outline', nota: 'Director de TI' },
+    { area: 'TI / Internet', nombre: 'Eikar', telefono: '5610134740', icono: 'wifi-outline', nota: 'Director de TI' },
+    { area: 'TI / Redes', nombre: 'Jonathan', telefono: '5611234476', icono: 'desktop-outline', nota: 'Soporte de TI y conectividad' },
     { area: 'Torre de Control', nombre: 'Torre de Control', telefono: '5513954603', icono: 'shield-checkmark-outline', nota: 'Monitoreo y atención operativa' }
   ];
 
