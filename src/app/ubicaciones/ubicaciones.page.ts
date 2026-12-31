@@ -703,16 +703,19 @@ export class UbicacionesPage implements OnInit, OnDestroy {
       : 'Se iniciará el trabajo de instalación en esta ubicación.';
     const alerta = await this.alertController.create({
       header: 'Actualizar avance', message: mensaje,
-      inputs: estatus === 'visitada' ? [{ name: 'numero_serie', type: 'text', placeholder: 'Número de serie de la máquina', attributes: { maxlength: 80, autocapitalize: 'characters' } }] : [],
-      buttons: [{ text: 'Cancelar', role: 'cancel' }, { text: 'Confirmar', handler: (data) => void this.confirmarVisita(estatus, String(data?.numero_serie || '').trim()) }]
+      inputs: estatus === 'visitada' ? [
+        { name: 'numero_serie', type: 'text', placeholder: 'Número de serie de la máquina', attributes: { maxlength: 80, autocapitalize: 'characters' } },
+        { name: 'anydesk_numero', type: 'text', placeholder: 'Número de AnyDesk', attributes: { maxlength: 80, inputmode: 'numeric' } }
+      ] : [],
+      buttons: [{ text: 'Cancelar', role: 'cancel' }, { text: 'Confirmar', handler: (data) => void this.confirmarVisita(estatus, String(data?.numero_serie || '').trim(), String(data?.anydesk_numero || '').trim()) }]
     });
     await alerta.present();
   }
 
-  private async confirmarVisita(estatus: 'en_proceso' | 'visitada' | 'omitida', numeroSerie = ''): Promise<void> {
+  private async confirmarVisita(estatus: 'en_proceso' | 'visitada' | 'omitida', numeroSerie = '', anydeskNumero = ''): Promise<void> {
     if (!this.detalle) return;
     try {
-      await firstValueFrom(this.api.actualizarVisita(this.detalle.id_ubicacion, estatus, '', numeroSerie));
+      await firstValueFrom(this.api.actualizarVisita(this.detalle.id_ubicacion, estatus, '', numeroSerie, anydeskNumero));
       await this.toast(estatus === 'visitada' ? 'Instalación registrada.' : 'Avance actualizado.', 'success');
       await this.cargarUbicaciones();
       await this.abrirDetalle(this.detalle);
