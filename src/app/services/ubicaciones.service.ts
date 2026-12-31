@@ -229,9 +229,9 @@ export class UbicacionesService {
     return this.post<UbicacionDetalle>('android_ubicacion_detalle.php', { id_ubicacion: id });
   }
 
-  actualizarVisita(idUbicacion: number, estatus: 'pendiente' | 'en_proceso' | 'visitada' | 'omitida', observaciones = ''): Observable<{ actualizado: boolean }> {
+  actualizarVisita(idUbicacion: number, estatus: 'pendiente' | 'en_proceso' | 'visitada' | 'omitida', observaciones = '', numeroSerie = ''): Observable<{ actualizado: boolean }> {
     return this.post<{ actualizado: boolean }>('android_ubicacion_visita.php', {
-      id_ubicacion: idUbicacion, estatus, observaciones, app_version: this.appVersion
+      id_ubicacion: idUbicacion, estatus, observaciones, numero_serie: numeroSerie, app_version: this.appVersion
     });
   }
 
