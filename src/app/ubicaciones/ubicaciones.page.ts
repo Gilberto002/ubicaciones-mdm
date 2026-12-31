@@ -718,6 +718,13 @@ export class UbicacionesPage implements OnInit, OnDestroy {
       await firstValueFrom(this.api.actualizarVisita(this.detalle.id_ubicacion, estatus, '', numeroSerie, anydeskNumero));
       await this.toast(estatus === 'visitada' ? 'Instalación registrada.' : 'Avance actualizado.', 'success');
       await this.cargarUbicaciones();
+      await this.cargarRutasAsignadas();
+      if (estatus === 'visitada') {
+        const ruta = this.rutasAsignadas[0];
+        const faltan = Math.max(0, Number(ruta?.total_sucursales || 0) - Number(ruta?.sucursales_visitadas || 0));
+        this.lanzarConfeti();
+        await this.toast(faltan > 0 ? `Instalación completada. Te faltan ${faltan} ${faltan === 1 ? 'ubicación' : 'ubicaciones'}.` : '¡Ruta completada! Ya no tienes ubicaciones pendientes.', 'success');
+      }
       await this.abrirDetalle(this.detalle);
     } catch (error) { await this.toast(this.mensajeError(error), 'error'); }
   }
@@ -876,6 +883,15 @@ export class UbicacionesPage implements OnInit, OnDestroy {
   private booleano(valor: unknown): boolean { return valor === true || valor === 1 || valor === '1'; }
   private tieneValor(valor: unknown): boolean { return valor !== null && valor !== undefined && String(valor).trim() !== '' && Number.isFinite(Number(valor)); }
   private porcentaje(valor: number): number { return this.resumen.total ? Math.round((valor / this.resumen.total) * 100) : 0; }
+  private lanzarConfeti(): void {
+    const capa = document.createElement('div'); capa.className = 'confetti-layer';
+    for (let i = 0; i < 72; i++) {
+      const pieza = document.createElement('i'); pieza.style.setProperty('--x', `${Math.round(Math.random() * 100)}vw`);
+      pieza.style.setProperty('--delay', `${(Math.random() * .35).toFixed(2)}s`); pieza.style.setProperty('--duracion', `${(1.8 + Math.random() * 1.8).toFixed(2)}s`);
+      pieza.style.setProperty('--giro', `${Math.round(Math.random() * 720 - 360)}deg`); pieza.style.setProperty('--xfin', `${Math.round(Math.random() * 360 - 180)}px`); pieza.style.setProperty('--color', ['#087b70', '#5369d8', '#f4b942', '#e56575', '#36a269'][i % 5]); capa.appendChild(pieza);
+    }
+    document.body.appendChild(capa); window.setTimeout(() => capa.remove(), 4300);
+  }
   private numeroONull(valor: unknown): number | null { return valor === null || valor === undefined || valor === '' ? null : Number(valor); }
   private limpiarPreviews(): void { this.fotosPendientes.forEach(f => URL.revokeObjectURL(f.preview)); this.fotosPendientes = []; }
   private mensajeError(error: unknown): string { return error instanceof Error ? error.message : 'Ocurrió un error inesperado.'; }
