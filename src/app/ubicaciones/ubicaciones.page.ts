@@ -714,8 +714,13 @@ export class UbicacionesPage implements OnInit, OnDestroy {
 
   private async confirmarVisita(estatus: 'en_proceso' | 'visitada' | 'omitida', numeroSerie = '', anydeskNumero = ''): Promise<void> {
     if (!this.detalle) return;
+    if (estatus === 'visitada' && !anydeskNumero) {
+      await this.toast('Captura el numero de AnyDesk antes de confirmar la instalacion.', 'warning');
+      return;
+    }
     try {
       await firstValueFrom(this.api.actualizarVisita(this.detalle.id_ubicacion, estatus, '', numeroSerie, anydeskNumero));
+      if (estatus === 'visitada') await this.toast(`AnyDesk guardado: ${anydeskNumero}`, 'success');
       await this.toast(estatus === 'visitada' ? 'Instalación registrada.' : 'Avance actualizado.', 'success');
       await this.cargarUbicaciones();
       await this.cargarRutasAsignadas();
