@@ -113,7 +113,7 @@
         <ng-template #noRutaDashboard><div class="field-route-summary empty"><strong>Aún no tienes una ruta asignada</strong><span>Cuando te asignen una visita aparecerá aquí con sus datos importantes.</span></div></ng-template>
         <div class="field-support-actions"><button class="secondary-button" (click)="cambiarSeccion('perfil')"><ion-icon name="map-outline"></ion-icon>Ver mi ruta</button></div>
       </section>
-      <section class="contacts-card">
+      <section class="contacts-card" *ngIf="false">
         <div class="dashboard-section-title"><div><span>Ayuda en campo</span><h2>Contactos de soporte</h2></div><small>Números de propuesta</small></div>
         <p class="contacts-note">Contactos oficiales de soporte operativo.</p>
         <div class="contacts-grid"><article *ngFor="let contacto of contactosSoporte"><span class="contact-icon"><ion-icon [name]="contacto.icono"></ion-icon></span><div><small>{{ contacto.area }}</small><strong>{{ contacto.nombre }}</strong><span>{{ contacto.nota }}</span><a [href]="telefonoLink(contacto.telefono)">{{ contacto.telefono }}</a></div></article></div>
@@ -352,7 +352,7 @@
       <div class="safe-bottom nav-space"></div>
     </main>
 
-    <ion-modal [isOpen]="mostrarReportes" (didDismiss)="cerrarReportes()" class="reports-modal">
+    <ion-modal *ngIf="false" [isOpen]="mostrarReportes" (didDismiss)="cerrarReportes()" class="reports-modal">
       <ng-template>
         <ion-header><ion-toolbar><ion-title>Chat de reportes</ion-title><ion-buttons slot="end"><ion-button color="primary" [disabled]="reporteEnviando" (click)="enviarReporte()">Enviar reporte</ion-button><ion-button (click)="cerrarReportes()">Cerrar</ion-button></ion-buttons></ion-toolbar></ion-header>
         <ion-content class="ion-padding report-content">
